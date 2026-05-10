@@ -3,7 +3,7 @@
 // Define the actual objects here (extern declared in Globals.h)
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite sprite = TFT_eSprite(&tft);
-GameState state = PONG; // start with pong for now
+GameState state = MENU; // start in menu
 int joyX;
 int joyY;
 
@@ -11,6 +11,8 @@ void setup() {
   Serial.begin(9600);
   pinMode(JOY_X_PIN, INPUT);
   pinMode(JOY_Y_PIN, INPUT);
+  pinMode(BUTTON_A_PIN, INPUT_PULLUP);
+
 
   tft.init();
   tft.setRotation(1);
@@ -39,8 +41,8 @@ void loop() {
 
   // run current game
   switch (state) {
+    case MENU: displayMenu(); break;
     case PONG:  playPong();  break;
-    case MENU:               break;
     case SNAKE:              break;
     case TETRIS:             break;
   }

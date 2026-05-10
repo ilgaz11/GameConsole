@@ -16,3 +16,10 @@ extern int joyX;
 extern int joyY;
 #define JOY_X_PIN 35
 #define JOY_Y_PIN 34
+
+//BUTTONS
+#define BUTTON_A_PIN 32
+extern int buttonA = 1;
+
+//MENU
+extern int menuIndex;

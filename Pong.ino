@@ -12,7 +12,7 @@ int playerY = HEIGHT / 2;
 const int playerLength = 48;
 const int playerWidth = 10;
 
-int oppX = WIDTH - 20;
+int oppX = WIDTH - 22;
 int oppY = HEIGHT / 2;
 int oppVel = 5;
 
@@ -21,7 +21,7 @@ int oppScore = 0;
 
 void resetPong() {
   ballVelX *= -1;
-  ballX = (ballVelX < 0) ? 285 : 45;
+  ballX = (ballVelX < 0) ? 282 : 48;
   ballY = random(10, 200);
   ballVelY = 4;
   // oppY = HEIGHT / 2;
@@ -43,10 +43,10 @@ void playPong() {
   if (ballY - ballRadius <= 0 || ballY + ballRadius >= HEIGHT) ballVelY *= -1;
 
   // check if ball goes off screen left/right
-  if (ballX - ballRadius <= 0) {
+  if (ballX + 18 <= 0) {
     resetPong();
     oppScore += 1;
-  } else if (ballX + ballRadius >= WIDTH) {
+  } else if (ballX - 18 >= WIDTH) {
     resetPong();
     playerScore += 1;
   }
@@ -78,7 +78,7 @@ void playPong() {
 
   // move opponent
   if (ballY > oppY + playerLength / 2) oppY += oppVel;
-  else oppY -= oppVel;
+  else if (ballY < oppY + 10) oppY -= oppVel;
   oppY = constrain(oppY, 5, HEIGHT - playerLength - 5);
 
   // draw
