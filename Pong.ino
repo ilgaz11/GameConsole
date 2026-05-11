@@ -81,10 +81,11 @@ void playPong() {
   else if (ballY < oppY + 10) oppY -= oppVel;
   oppY = constrain(oppY, 5, HEIGHT - playerLength - 5);
 
-  // draw
+  //draw players and ball
   sprite.fillCircle(ballX, ballY, ballRadius, TFT_WHITE);
   sprite.fillRect(playerX, playerY, playerWidth, playerLength, TFT_CYAN);
   sprite.fillRect(oppX, oppY, playerWidth, playerLength, TFT_RED);
+  //draw center lines
   sprite.drawLine(WIDTH / 2, 0, WIDTH / 2, 30, TFT_WHITE); 
   sprite.drawLine(WIDTH / 2, 60, WIDTH / 2, 90, TFT_WHITE);
   sprite.drawLine(WIDTH / 2, 120, WIDTH / 2, 150, TFT_WHITE);

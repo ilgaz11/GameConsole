@@ -3,7 +3,7 @@
 // Define the actual objects here (extern declared in Globals.h)
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite sprite = TFT_eSprite(&tft);
-GameState state = SNAKE; // start in menu
+GameState state = MENU; // start in menu
 int joyX;
 int joyY;
 
@@ -12,6 +12,7 @@ void setup() {
   pinMode(JOY_X_PIN, INPUT);
   pinMode(JOY_Y_PIN, INPUT);
   pinMode(BUTTON_A_PIN, INPUT_PULLUP);
+  pinMode(BUTTON_B_PIN, INPUT_PULLUP);
 
 
   tft.init();
@@ -27,6 +28,8 @@ void setup() {
   sprite.createSprite(WIDTH, HEIGHT);
   sprite.fillSprite(TFT_BLACK);
   sprite.pushSprite(0, 0);
+
+  resetSnake();
 }
 
 void loop() {
@@ -35,6 +38,12 @@ void loop() {
   // read input
   joyX = analogRead(JOY_X_PIN);
   joyY = analogRead(JOY_Y_PIN);
+
+  //check exit button
+  buttonB = digitalRead(BUTTON_B_PIN);
+  if (buttonB == 0) {
+    state = MENU;
+  }
 
   // clear canvas
   sprite.fillSprite(TFT_BLACK);

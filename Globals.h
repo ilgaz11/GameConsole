@@ -20,6 +20,8 @@ extern int joyY;
 //BUTTONS
 #define BUTTON_A_PIN 32
 extern int buttonA = 1;
+#define BUTTON_B_PIN 33
+extern int buttonB = 1;
 
 //MENU
 extern int menuIndex;
