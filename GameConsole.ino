@@ -9,6 +9,7 @@ int joyY;
 
 void setup() {
   Serial.begin(9600);
+  //PinModes
   pinMode(JOY_X_PIN, INPUT);
   pinMode(JOY_Y_PIN, INPUT);
   pinMode(BUTTON_A_PIN, INPUT_PULLUP);
@@ -29,6 +30,7 @@ void setup() {
   sprite.fillSprite(TFT_BLACK);
   sprite.pushSprite(0, 0);
 
+  buzzerSetup();
   resetSnake();
 }
 
@@ -47,6 +49,8 @@ void loop() {
 
   // clear canvas
   sprite.fillSprite(TFT_BLACK);
+
+  updateBuzzer();
 
   // run current game
   switch (state) {

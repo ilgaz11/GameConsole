@@ -23,5 +23,9 @@ extern int buttonA = 1;
 #define BUTTON_B_PIN 33
 extern int buttonB = 1;
 
+//BUZZER
+#define BUZZER_PIN 25
+int buzzerFreq;
+
 //MENU
 extern int menuIndex;

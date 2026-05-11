@@ -89,10 +89,12 @@ void moveSnake() {
 
   if (snakeX[0] < 0 || snakeX[0] >= CELL_AMT_X ||
       snakeY[0] < 0 || snakeY[0] >= CELL_AMT_Y) {
+        playTone(250, 200);
         resetSnake();
       }
   for (int i = 1; i < snakeLength; i++) {
     if (snakeX[0] == snakeX[i] && snakeY[0] == snakeY[i]) {
+      playTone(250, 200);
       resetSnake();
       return;
     }
@@ -131,6 +133,7 @@ void drawFood() {
     snakeY[snakeLength] = snakeY[snakeLength - 1];
     snakeLength++;
     score++;
+    playTone(750, 50);
   }
   int posX = foodX * CELL_SIZE + 25;
   int posY = foodY * CELL_SIZE + 25;

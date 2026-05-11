@@ -46,9 +46,11 @@ void playPong() {
   if (ballX + 18 <= 0) {
     resetPong();
     oppScore += 1;
+    playTone(200, 80);
   } else if (ballX - 18 >= WIDTH) {
     resetPong();
     playerScore += 1;
+    playTone(600, 80);
   }
 
   sprite.setTextColor(TFT_WHITE, TFT_BLACK);
@@ -64,6 +66,7 @@ void playPong() {
     if (ballY > playerY && ballY < playerY + playerLength) {
       ballVelX *= -1;
       ballVelY += random(-2, 3);
+      playTone(400, 30);
     }
   }
 
@@ -72,6 +75,7 @@ void playPong() {
     if (ballY > oppY && ballY < oppY + playerLength) {
       ballVelX *= -1;
       ballVelY += random(-1, 2);
+      playTone(350, 30);
     }
   }
   ballVelY = constrain(ballVelY, -8, 8);

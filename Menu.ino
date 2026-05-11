@@ -12,6 +12,7 @@ void checkJoystick() {
     if (menuIndex == 0) menuIndex = gameCount - 1;
     else menuIndex--;
     joyMoved = true;
+    playTone(600, 20);
   } //scroll down
   else if (joyX > 2400 && !joyMoved) {
     if (menuIndex == gameCount - 1) {
@@ -20,6 +21,7 @@ void checkJoystick() {
       menuIndex++;
     }
     joyMoved = true;
+    playTone(500, 20);
   } //reset joystick
   else if (joyX > 1500 && joyX < 2400) {
     joyMoved = false;
@@ -29,6 +31,7 @@ void checkJoystick() {
 void checkButton() {
   buttonA = digitalRead(BUTTON_A_PIN);
   if (buttonA == 0) {
+    playTone(650, 50);
     switch (menuIndex) {
       case 0: state = PONG; resetPong(); break;
       case 1: state = SNAKE; break;
