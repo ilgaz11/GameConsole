@@ -28,6 +28,15 @@ void resetPong() {
   // playerY = HEIGHT / 2;
 }
 
+void drawPoints() {
+  sprite.setTextColor(TFT_WHITE, TFT_BLACK);
+  sprite.setTextSize(3);
+  sprite.setCursor((WIDTH/2) - 35, 10);
+  sprite.println(playerScore);
+  sprite.setCursor((WIDTH/2) + 20, 10);
+  sprite.println(oppScore);
+}
+
 void playPong() {
   // update ball position
   ballX += ballVelX;
@@ -56,13 +65,6 @@ void playPong() {
     playTone(700, 100);
   }
 
-  sprite.setTextColor(TFT_WHITE, TFT_BLACK);
-  sprite.setTextSize(3);
-  sprite.setCursor((WIDTH/2) - 35, 10);
-  sprite.println(playerScore);
-  sprite.setCursor((WIDTH/2) + 20, 10);
-  sprite.println(oppScore);
-
 
   // bounce off player
   if (ballX < 25 && ballX > 16) {
@@ -88,6 +90,10 @@ void playPong() {
   else if (ballY < oppY + 10) oppY -= oppVel;
   oppY = constrain(oppY, 5, HEIGHT - playerLength - 5);
 
+
+  // clear canvas
+  sprite.fillSprite(TFT_BLACK);
+  drawPoints();
   //draw players and ball
   sprite.fillCircle(ballX, ballY, ballRadius, TFT_WHITE);
   sprite.fillRect(playerX, playerY, playerWidth, playerLength, TFT_CYAN);

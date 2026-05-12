@@ -176,7 +176,7 @@ void playSnake() {
   } 
 
 
-  //draw
+  //clear canvas
   sprite.fillSprite(darkGreen);
   // sprite.fillRect(12, 12, GRID_WIDTH, GRID_WIDTH, green);
   drawGrid();

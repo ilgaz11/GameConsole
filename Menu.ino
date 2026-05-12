@@ -46,6 +46,8 @@ void displayMenu() {
   checkJoystick();
   checkButton();
 
+    // clear canvas
+  sprite.fillSprite(TFT_BLACK);
   // draw menu
   sprite.setTextSize(2);
   sprite.setCursor(90, 20);

@@ -49,7 +49,7 @@ void loop() {
   }
 
   // clear canvas
-  sprite.fillSprite(TFT_BLACK);
+  // sprite.fillSprite(TFT_BLACK);
 
   updateBuzzer();
 
