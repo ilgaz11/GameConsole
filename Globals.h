@@ -1,5 +1,6 @@
 #pragma once
 #include <TFT_eSPI.h>
+#include "Structs.h"
 
 // Display
 extern TFT_eSPI tft;
@@ -8,7 +9,7 @@ extern TFT_eSprite sprite;
 #define HEIGHT 240
 
 // Game states
-enum GameState { MENU, PONG, SNAKE, TETRIS };
+enum GameState { MENU, PONG, SNAKE, RUNNER };
 extern GameState state;
 
 // Joystick

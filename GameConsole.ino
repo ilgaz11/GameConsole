@@ -3,7 +3,7 @@
 // Define the actual objects here (extern declared in Globals.h)
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite sprite = TFT_eSprite(&tft);
-GameState state = MENU; // start in menu
+GameState state = RUNNER; // start in menu
 int joyX;
 int joyY;
 
@@ -32,6 +32,7 @@ void setup() {
 
   buzzerSetup();
   resetSnake();
+  resetRunner();
 }
 
 void loop() {
@@ -57,7 +58,7 @@ void loop() {
     case MENU: displayMenu(); break;
     case PONG:  playPong();  break;
     case SNAKE: playSnake(); break;
-    case TETRIS:             break;
+    case RUNNER: playRunner(); break;
   }
 
   // push frame

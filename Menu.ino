@@ -2,7 +2,7 @@
 
 int menuIndex = 0;
 const int gameCount = 4;
-const char* gameNames[] = {"PONG", "SNAKE", "GAME3", "GAME4"};
+const char* gameNames[] = {"PONG", "SNAKE", "RUNNER", "GAME4"};
 
 bool joyMoved = false;
 
@@ -35,6 +35,7 @@ void checkButton() {
     switch (menuIndex) {
       case 0: state = PONG; resetPong(); break;
       case 1: state = SNAKE; break;
+      case 2: state = RUNNER; break;
   }
   }
 

@@ -40,17 +40,20 @@ void playPong() {
   if (playerY + playerLength > HEIGHT - 5) playerY = HEIGHT - 5 - playerLength;
 
   // bounce ball off top/bottom
-  if (ballY - ballRadius <= 0 || ballY + ballRadius >= HEIGHT) ballVelY *= -1;
+  if (ballY - ballRadius <= 0 || ballY + ballRadius >= HEIGHT) {
+    ballVelY *= -1;
+    playTone(400, 20);
+  } 
 
   // check if ball goes off screen left/right
   if (ballX + 18 <= 0) {
     resetPong();
     oppScore += 1;
-    playTone(200, 80);
+    playTone(150, 100);
   } else if (ballX - 18 >= WIDTH) {
     resetPong();
     playerScore += 1;
-    playTone(600, 80);
+    playTone(700, 100);
   }
 
   sprite.setTextColor(TFT_WHITE, TFT_BLACK);
@@ -66,7 +69,7 @@ void playPong() {
     if (ballY > playerY && ballY < playerY + playerLength) {
       ballVelX *= -1;
       ballVelY += random(-2, 3);
-      playTone(400, 30);
+      playTone(450, 30);
     }
   }
 
