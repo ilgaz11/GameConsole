@@ -39,7 +39,7 @@ extern int buttonB = 1;
 //BUZZER
 #define BUZZER_PIN 25
 int buzzerFreq;
-int soundVal = -1;
+int soundVal = 1;
 
 //MENU
 extern int menuIndex;
