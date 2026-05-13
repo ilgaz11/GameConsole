@@ -1,6 +1,18 @@
 #pragma once
 #include <TFT_eSPI.h>
 #include "Structs.h"
+#include "Icons.h"
+
+
+void buzzerSetup();
+void resetSnake();
+void resetRunner();
+void resetPong();
+void displayMenu();
+void playPong();
+void playSnake();
+void playRunner();
+void drawIcon(const uint16_t* , int , int , uint16_t );
 
 // Display
 extern TFT_eSPI tft;
@@ -27,6 +39,7 @@ extern int buttonB = 1;
 //BUZZER
 #define BUZZER_PIN 25
 int buzzerFreq;
+int soundVal = -1;
 
 //MENU
 extern int menuIndex;

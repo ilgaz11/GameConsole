@@ -8,6 +8,7 @@ void buzzerSetup() {
 }
 
 void playTone(int frequency, int duration) {
+  if (soundVal == -1) return;
   frequency += random(-15, 15);
 
   ledcWriteTone(BUZZER_PIN, frequency);

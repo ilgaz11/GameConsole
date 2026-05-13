@@ -4,7 +4,7 @@
 const int GROUND_Y = 210;
 const float GRAVITY = 1.8;
 unsigned long lastSpawnTime = 0;
-int spawnInterval = 1500;
+int spawnInterval = 4000;
 float runnerScore = 0;
 // int buttonALast = 1;
 
@@ -39,12 +39,13 @@ void spawnObstacle() {
         //spawn obstacle
         obstacles[i].colour = grey;
         obstacles[i].type = 0;
-        obstacles[i].bounds = {WIDTH, GROUND_Y - 30, random(10, 40), random(30, 50)};
+        int height = random(30, 60);
+        obstacles[i].bounds = {WIDTH, GROUND_Y - height, random(10, 70), height};
       } else {
         //spawn platform
         obstacles[i].colour = TFT_GREEN;
         obstacles[i].type = 1;
-        obstacles[i].bounds = {WIDTH, random(130, 180), random(60, 140), random(10, 20)};
+        obstacles[i].bounds = {WIDTH, random(130, 180), random(60, 160), random(9, 14)};
       }
       obstacles[i].active = true;
 
@@ -77,29 +78,37 @@ void drawPlayer() {
   sprite.fillRect(player.body.x, player.body.y, player.body.w, player.body.h, player.colour);
 }
 
-void movePlayer() {
-  buttonA = digitalRead(BUTTON_A_PIN);
 
-  //check if player on ground
+void applyPhysics() {
+// set false as default
+  player.onGround = false;
+
+  // check if player on ground
   if (player.body.y >= player_gnd) {
     player.body.y = player_gnd;
     player.velY = 0;
     player.onGround = true;
   }
 
-  //jump
-  if (player.onGround && buttonA == 0) {
-    player.velY -= jump_speed;
-    player.onGround = false;
-  }
-
-  //apply gravity
+  // apply gravity
   if (!player.onGround) {
     player.velY += GRAVITY;
   }
 
+  // player.body.y += int(player.velY);
+}
+
+
+void handleJump() {
+  buttonA = digitalRead(BUTTON_A_PIN);
+  if (player.onGround && buttonA == LOW) {
+    player.velY = -jump_speed;
+    player.onGround = false;
+    Serial.println("jumping!");
+  }
   player.body.y += int(player.velY);
 }
+
 
 void moveObstacles() {
   for (int i = 0; i < MAX_OBSTACLES; i++) {
@@ -116,11 +125,18 @@ void moveObstacles() {
 void checkCollision() {
   for (int i = 0; i < MAX_OBSTACLES; i++) {
     if (obstacles[i].active) {
-      if (overlaps(player.body, obstacles[i].bounds)) {
+      Obstacle ob = obstacles[i];
+      if (overlaps(player.body, ob.bounds)) {
         //standing on platform
-        if (obstacles[i].type == 1) {
-          player.body.y = obstacles[i].bounds.y - player.body.h;
+        if (ob.type == 1) {
+          
+          bool falling = player.velY > 0;
+          bool isAbove = player.body.y + player.body.h - player.velY <= ob.bounds.y;
+          if (falling && isAbove) {
+          player.body.y = ob.bounds.y - player.body.h;
           player.onGround = true;
+          player.velY = 0;
+          } 
         } else {
           playTone(200, 50);
           resetRunner();
@@ -144,14 +160,18 @@ void playRunner() {
   unsigned long now = millis();
   if (now - lastSpawnTime >= spawnInterval) {
     lastSpawnTime = now;
-    spawnInterval = random(1000, 2000);
+    spawnInterval = random(400, 1700);
     spawnObstacle();
   }
 
 
+
+  applyPhysics();
   moveObstacles();
-  movePlayer();
   checkCollision();
+  handleJump();
+
+  //update score
   runnerScore += 0.1;
 
   //draw background
@@ -161,8 +181,22 @@ void playRunner() {
   for (int i = 0; i < MAX_OBSTACLES; i++) {
     drawObstacle(obstacles[i]);
   }
-  //move and draw player
 
+  //draw player
   drawPlayer();
   drawRunnerScore();
+
+
+  //debug info
+  uint16_t debug= (player.onGround) ? TFT_GREEN : TFT_RED;
+  sprite.fillRect(5, 5, 10, 10, debug);
+
+
+  sprite.setTextSize(2);
+  sprite.setCursor(25, 5);
+  sprite.println(player.velY);
+  sprite.setCursor(25, 20);
+  sprite.println(player.body.x);
+  sprite.setCursor(25, 35);
+  sprite.println(player.body.y);
 }
