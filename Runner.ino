@@ -2,7 +2,7 @@
 
 //GAME VARIABLES
 const int GROUND_Y = 210;
-const float GRAVITY = 3.5;
+const float GRAVITY = 3.7;
 unsigned long lastSpawnTimeO = 0;
 int spawnIntervalO = 2000;
 int minSpawnO = 1000;
@@ -13,11 +13,19 @@ int spawnIntervalP = 12000;
 
 float runnerScore = 0;
 
+float cloudX1 = 30;
+int cloudY1 = 25;
+float cloudX2 = 220;
+int cloudY2 = 55;
+
+bool isDead = false;
+unsigned long deadTime = 0;
+
 
 //COLOURS
 uint16_t grey = tft.color565(110, 110, 110);
 uint16_t pColour = tft.color565(250, 250, 40);
-uint16_t platColour = tft.color565(153, 76, 10);
+uint16_t platColour = tft.color565(190, 100, 20);
 uint16_t sky1 = tft.color565(135, 180, 235); // light blue top
 uint16_t sky2 = tft.color565(165, 200, 240); // lighter bottom
 uint16_t sky3 = tft.color565(195, 220, 250); // lightest bottom
@@ -33,7 +41,7 @@ int groundOffset = 0;
 //PLAYER VARIABLES
 Player player;
 int player_gnd = GROUND_Y - 25;
-int jump_speed = 15;
+int jump_speed = 18;
 int jump_extra = 2;
 bool jumping = false;
 
@@ -57,7 +65,7 @@ void spawnObstacle(int choice) {
         //spawn platform
         obstacles[i].colour = platColour;
         obstacles[i].type = 1;
-        obstacles[i].bounds = {WIDTH, random(120, 175), random(50, 120), 12};
+        obstacles[i].bounds = {WIDTH, random(120, 175), random(40, 100), 12};
       }
       obstacles[i].active = true;
 
@@ -69,10 +77,16 @@ void spawnObstacle(int choice) {
 
 
 void drawObstacle(Obstacle ob) {
-  if (ob.active) {
-    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, ob.bounds.h, ob.colour);
-  }
+  if (!ob.active) return;
+  if (ob.type == 0) {
+    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, ob.bounds.h, tft.color565(170, 80, 50));
+    sprite.fillRect(ob.bounds.x + 5, ob.bounds.y + 5, ob.bounds.w - 10, ob.bounds.h - 5, ob.colour);
+    } else {
+    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, ob.bounds.h, platColour);
+    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, 3, tft.color565(180, 240, 160));
+    }
 }
+  
 
 void resetRunner() {
   //reset player
@@ -100,9 +114,22 @@ void resetRunner() {
 }
 
 void drawPlayer() {
-  sprite.fillRect(player.body.x, player.body.y, player.body.w, player.body.h, player.colour);
+  int legOffset = (int(runnerScore * 3) % 2 == 0) ? 3 : -3;
+  // body
+  sprite.fillRect(player.body.x + 3, player.body.y + 8, 19, 14, player.colour);
+  // head
+  sprite.fillCircle(player.body.x + 20, player.body.y + 5, 8, player.colour);
+  sprite.fillCircle(player.body.x + 26, player.body.y + 3, 3, TFT_WHITE);
+  // legs — only animate when on ground
+  if (player.onGround) {
+    sprite.fillRect(player.body.x + 4, player.body.y + 20, 6, 5, player.colour);
+    sprite.fillRect(player.body.x + 14 + legOffset, player.body.y + 20, 6, 5, player.colour);
+  } else {
+    // tucked legs when airborne
+    sprite.fillRect(player.body.x + 4, player.body.y + 20, 6, 4, player.colour);
+    sprite.fillRect(player.body.x + 14, player.body.y + 20, 6, 4, player.colour);
+  }
 }
-
 
 void applyPhysics() {
 // set false as default
@@ -120,11 +147,7 @@ void applyPhysics() {
     player.velY += GRAVITY;
   }
 
-  
-
-  // player.body.y += int(player.velY);
 }
-
 
 void handleJump() {
   buttonA = digitalRead(BUTTON_A_PIN);
@@ -132,7 +155,7 @@ void handleJump() {
     player.velY = -jump_speed;
     player.onGround = false;
     jumping = true;
-  } else if (buttonA == LOW && jumping) {
+  } else if (buttonA == LOW && jumping && player.velY < 0) {
     player.velY -= jump_extra;
   } else {
     jumping = false;
@@ -141,7 +164,6 @@ void handleJump() {
   player.velY = constrain(player.velY, -16, 15);
   player.body.y += int(player.velY);
 }
-
 
 void moveObstacles() {
   for (int i = 0; i < MAX_OBSTACLES; i++) {
@@ -183,8 +205,10 @@ void checkCollision() {
           player.velY = 0;
           } 
         } else {
-          playTone(200, 100);
-          resetRunner();
+          isDead = true;
+          deadTime = millis();
+          player.colour = TFT_RED;
+          playTone(200, 300);
         }
         
       }
@@ -193,11 +217,26 @@ void checkCollision() {
 }
 
 void drawRunnerScore() {
-  sprite.setTextColor(TFT_BLACK, sky1);
-  sprite.setTextSize(3);
-  sprite.setCursor(WIDTH - 70, 10);
-  sprite.println(int(runnerScore));
+  // speed bar
+  // int barWidth = map(obstacleSpeed * 10, 90, 160, 0, 60);
+  // sprite.fillRect(WIDTH - 70, 8, 60, 6, tft.color565(50, 50, 70));
+  // sprite.fillRect(WIDTH - 70, 8, barWidth, 6, tft.color565(255, 180, 0));
+  if (int(runnerScore) % 10 == 0 && runnerScore > 1) {
+    playTone(700, 10);
+  }
 
+  // score
+  sprite.setTextColor(TFT_WHITE, sky1);
+  sprite.setTextSize(2);
+  sprite.setCursor(WIDTH - 70, 18);
+  sprite.print(int(runnerScore));
+
+  // high score small
+  sprite.setTextSize(1);
+  sprite.setTextColor(TFT_BLACK, sky1);
+  sprite.setCursor(WIDTH - 70, 35);
+  sprite.print("HI:");
+  sprite.print(189);
 }
 
 void drawBackground() {
@@ -206,15 +245,59 @@ void drawBackground() {
   sprite.fillRect(0, GROUND_Y/3 * 2, WIDTH, GROUND_Y/3, sky3);
   sprite.fillRect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y, grey);
 
+  drawClouds();
+
   // for (int x = groundOffset; x < WIDTH; x += 60) {
   // sprite.fillRect(x, GROUND_Y + 10, 8, 4, tft.color565(90, 90, 65));
   // }
+}
+
+void drawClouds() {
+  cloudX1 -= obstacleSpeed * 0.15;
+  cloudX2 -= obstacleSpeed * 0.25;
+  if (cloudX1 < -80) {
+    cloudX1 = WIDTH;
+    cloudY1 = 25 + random(-10, 10);
+    }
+  if (cloudX2 < -60) {
+    cloudX2 = random(WIDTH, WIDTH + 20);
+    cloudY2 = 65 + random(-15, 15);
+  } 
+
+  // cloud 1 — big 
+  uint16_t cloudCol = tft.color565(240, 245, 255);
+  sprite.fillRoundRect(cloudX1, cloudY1, 70, 22, 10, cloudCol);
+  sprite.fillRoundRect(cloudX1 + 15, cloudY1 - 10, 40, 20, 10, cloudCol);
+
+  // cloud 2 — smaller
+  sprite.fillRoundRect(cloudX2, cloudY2, 50, 16, 8, cloudCol);
+  sprite.fillRoundRect(cloudX2 + 10, cloudY2 - 8, 28, 16, 8, cloudCol);
 }
 
 
 void playRunner() {
   //get current time
   unsigned long now = millis();
+
+  if (isDead) {
+    if (now - deadTime > 1200) {
+      isDead = false;
+      resetRunner();
+    }
+    drawBackground();
+    drawPlayer();
+    sprite.setTextColor(TFT_RED, sky2);
+    sprite.setTextSize(2);
+    sprite.setCursor(WIDTH/2 - 35, HEIGHT/2 - 10);
+    sprite.println("DEAD!");
+    sprite.setTextColor(TFT_BLACK, sky3);
+    sprite.setCursor(WIDTH/2 - 30, HEIGHT/2 + 15);
+    sprite.println(int(runnerScore));
+    for (int i = 0; i < MAX_OBSTACLES; i++) {
+    drawObstacle(obstacles[i]);
+  }
+    return;
+  }
   //spawn obstacle
   if (now - lastSpawnTimeO >= spawnIntervalO) {
     lastSpawnTimeO = now;
@@ -251,14 +334,9 @@ void playRunner() {
   sprite.fillRect(0, GROUND_Y, WIDTH, 3, TFT_BLACK);
   sprite.fillRect(0, GROUND_Y + 3, WIDTH, 12, grey);
 
-  
-
-
   //debug info
-  uint16_t debug= (player.onGround) ? TFT_GREEN : TFT_RED;
-  sprite.fillRect(5, 5, 10, 10, debug);
-
-
+  // uint16_t debug= (player.onGround) ? TFT_GREEN : TFT_RED;
+  // sprite.fillRect(5, 5, 10, 10, debug);
   // sprite.setTextSize(2);
   // sprite.setCursor(25, 5);
   // sprite.println(player.velY);
