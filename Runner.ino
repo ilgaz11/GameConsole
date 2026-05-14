@@ -2,7 +2,7 @@
 
 //GAME VARIABLES
 const int GROUND_Y = 210;
-const float GRAVITY = 3.7;
+const float GRAVITY = 4.6;
 unsigned long lastSpawnTimeO = 0;
 int spawnIntervalO = 2000;
 int minSpawnO = 1000;
@@ -24,7 +24,7 @@ unsigned long deadTime = 0;
 
 //COLOURS
 uint16_t grey = tft.color565(110, 110, 110);
-uint16_t pColour = tft.color565(250, 250, 40);
+uint16_t pColour = tft.color565(250, 210, 0);
 uint16_t platColour = tft.color565(190, 100, 20);
 uint16_t sky1 = tft.color565(135, 180, 235); // light blue top
 uint16_t sky2 = tft.color565(165, 200, 240); // lighter bottom
@@ -41,8 +41,8 @@ int groundOffset = 0;
 //PLAYER VARIABLES
 Player player;
 int player_gnd = GROUND_Y - 25;
-int jump_speed = 18;
-int jump_extra = 2;
+int jump_speed = 21;
+int jump_extra = 3;
 bool jumping = false;
 
 bool overlaps(Rect a, Rect b) {
@@ -59,7 +59,7 @@ void spawnObstacle(int choice) {
         //spawn obstacle
         obstacles[i].colour = grey;
         obstacles[i].type = 0;
-        int height = random(20, 60);
+        int height = random(20, 55);
         obstacles[i].bounds = {WIDTH, GROUND_Y - height, random(20, 55), height};
       } else {
         //spawn platform
@@ -83,7 +83,7 @@ void drawObstacle(Obstacle ob) {
     sprite.fillRect(ob.bounds.x + 5, ob.bounds.y + 5, ob.bounds.w - 10, ob.bounds.h - 5, ob.colour);
     } else {
     sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, ob.bounds.h, platColour);
-    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, 3, tft.color565(180, 240, 160));
+    sprite.fillRect(ob.bounds.x, ob.bounds.y, ob.bounds.w, 3, tft.color565(180, 230, 110));
     }
 }
   
@@ -116,10 +116,12 @@ void resetRunner() {
 void drawPlayer() {
   int legOffset = (int(runnerScore * 3) % 2 == 0) ? 3 : -3;
   // body
-  sprite.fillRect(player.body.x + 3, player.body.y + 8, 19, 14, player.colour);
+  sprite.fillRoundRect(player.body.x + 3, player.body.y + 6, 20, 14, 2, player.colour);
   // head
-  sprite.fillCircle(player.body.x + 20, player.body.y + 5, 8, player.colour);
-  sprite.fillCircle(player.body.x + 26, player.body.y + 3, 3, TFT_WHITE);
+  sprite.fillRoundRect(player.body.x + 16, player.body.y, 16, 14, 3, player.colour);
+  //eye
+  sprite.fillCircle(player.body.x + 26, player.body.y + 3, 3, TFT_BLACK);
+  sprite.fillCircle(player.body.x + 27, player.body.y + 1, 2, TFT_WHITE);
   // legs — only animate when on ground
   if (player.onGround) {
     sprite.fillRect(player.body.x + 4, player.body.y + 20, 6, 5, player.colour);

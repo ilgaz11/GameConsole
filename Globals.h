@@ -21,7 +21,7 @@ extern TFT_eSprite sprite;
 #define HEIGHT 240
 
 // Game states
-enum GameState { MENU, PONG, SNAKE, RUNNER };
+enum GameState { MENU, PONG, SNAKE, RUNNER, MEMORY };
 extern GameState state;
 
 // Joystick
