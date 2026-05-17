@@ -59,7 +59,7 @@ void spawnObstacle(int choice) {
         //spawn obstacle
         obstacles[i].colour = grey;
         obstacles[i].type = 0;
-        int height = random(20, 55);
+        int height = random(20, 50);
         obstacles[i].bounds = {WIDTH, GROUND_Y - height, random(20, 55), height};
       } else {
         //spawn platform
