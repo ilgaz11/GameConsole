@@ -89,6 +89,8 @@ void drawObstacle(Obstacle ob) {
   
 
 void resetRunner() {
+  //check highscore
+  saveHighScore(2, runnerScore);
   //reset player
   player.body = {50, GROUND_Y - 25, 25, 25};
   player.velY = 0;
@@ -238,7 +240,7 @@ void drawRunnerScore() {
   sprite.setTextColor(TFT_BLACK, sky1);
   sprite.setCursor(WIDTH - 70, 35);
   sprite.print("HI:");
-  sprite.print(189);
+  sprite.print(highScores[2]);
 }
 
 void drawBackground() {

@@ -51,6 +51,7 @@ void readJoystick() {
 
 void resetSnake() {
   //reset the game
+  saveHighScore(1, score);
   snakeLength = 3;
   direction = 2;
   lastDirection = 2;
@@ -162,6 +163,11 @@ void drawScore() {
   sprite.setTextSize(2);
   sprite.setCursor(GRID_WIDTH + 17, 20);
   sprite.println(score);
+
+  sprite.setTextSize(1);
+  sprite.setCursor(GRID_WIDTH + 17, 40);
+  sprite.print("HI:");
+  sprite.print(highScores[1]);
 }
 
 void playSnake() {

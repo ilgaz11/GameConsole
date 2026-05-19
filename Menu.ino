@@ -1,5 +1,4 @@
 #include "Globals.h"
-// #include "Utils.ino"
 
 int menuIndex = 0;
 int sideIndex = 0;
@@ -16,6 +15,7 @@ uint16_t iconColour1 = TFT_WHITE;
 uint16_t iconColour2 = TFT_WHITE;
 const uint16_t* soundIcon = iconSoundOn;
 const uint16_t* statsIcon = iconStats;
+bool inStats = false;
 
 
 
@@ -24,7 +24,7 @@ void checkJoystick() {
     inSideTab = true;
     iconColour1 = TFT_BLACK;
     return;
-  } else if (joyY > 2400 & inSideTab) {
+  } else if (joyY > 2400 && inSideTab) {
     inSideTab = false;
     iconColour1 = TFT_WHITE;
     iconColour2 = TFT_WHITE;
@@ -63,6 +63,53 @@ void checkJoystick() {
   }
 }
 
+void loadGameData() {
+  prefs.begin("console", false);
+  soundVal = prefs.getInt("sound", 1);
+  highScores[0] = prefs.getInt("pong", 2);
+  highScores[1] = prefs.getInt("snake", 5);
+  highScores[2] = prefs.getInt("runner", 32);
+  highScores[3] = prefs.getInt("memory", 3);
+  prefs.end();
+}
+
+void savePreferences() {
+  prefs.begin("console", false);
+  prefs.putInt("sound", soundVal);
+  prefs.end();
+}
+
+void saveHighScore(int gameIndex, int score) {
+  if (score > highScores[gameIndex]) {
+    highScores[gameIndex] = score;
+    prefs.begin("console", false);
+    const char* keys[] = {"pong", "snake", "runner", "memory"};
+    prefs.putInt(keys[gameIndex], score);
+    prefs.end();
+  }
+}
+
+void displayStats() {
+  sprite.setTextSize(2);
+  sprite.setCursor(90, 20);
+  sprite.setTextColor(TFT_YELLOW, TFT_BLACK);
+  sprite.println("HIGH SCORES");
+  sprite.drawLine(0, 45, WIDTH, 45, TFT_WHITE);
+
+  sprite.setTextColor(TFT_WHITE, TFT_BLACK);
+  for (int i = 0; i < gameCount; i++) {
+      int yPos = 70 + (i * 40);
+      sprite.setTextSize(2);
+      sprite.setCursor(30, yPos);
+      sprite.println(gameNames[i]);
+      sprite.setCursor(210, yPos);
+      sprite.println(highScores[i]);
+
+    }
+
+
+}
+
 
 void checkButton() {
   buttonA = digitalRead(BUTTON_A_PIN);
@@ -74,7 +121,7 @@ void checkButton() {
         soundVal *= -1;
         } 
       } else if (sideIndex == 1) {
-        Serial.println("Stats!");
+        inStats = true;
       }
     } else {
       switch (menuIndex) {
@@ -94,8 +141,19 @@ void displayMenu() {
   checkJoystick();
   checkButton();
 
+
     // clear canvas
   sprite.fillSprite(TFT_BLACK);
+
+  if (buttonB == 0) {
+    inStats = false;
+  }
+
+  if (inStats) {
+    displayStats();
+    return;
+  }
+
   // draw menu
   sprite.setTextSize(2);
   sprite.setCursor(90, 20);

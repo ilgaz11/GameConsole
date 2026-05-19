@@ -2,6 +2,10 @@
 #include <TFT_eSPI.h>
 #include "Structs.h"
 #include "Icons.h"
+#include <Preferences.h>
+
+extern Preferences prefs;
+extern int highScores[4];
 
 
 void buzzerSetup();

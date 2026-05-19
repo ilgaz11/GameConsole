@@ -1,4 +1,8 @@
 #include "Globals.h"
+#include <Preferences.h>
+
+Preferences prefs;
+int highScores[4] = {0, 0, 0, 0};
 
 // Define the actual objects here (extern declared in Globals.h)
 TFT_eSPI tft = TFT_eSPI();
@@ -33,6 +37,9 @@ void setup() {
   buzzerSetup();
   resetSnake();
   resetRunner();
+  initMemoryColours();
+
+  loadGameData();
 }
 
 void loop() {
