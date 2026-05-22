@@ -7,7 +7,7 @@ int highScores[4] = {0, 0, 0, 0};
 // Define the actual objects here (extern declared in Globals.h)
 TFT_eSPI tft = TFT_eSPI();
 TFT_eSprite sprite = TFT_eSprite(&tft);
-GameState state = MEMORY; // start in menu
+GameState state = MENU; // start in menu
 int joyX;
 int joyY;
 

@@ -74,7 +74,7 @@ void drawSnake() {
   //draw each segment
   for (int i = snakeLength - 1; i >= 0; i--) {
     uint16_t colour = (i == 0) ? snakeHead : snakeBody;
-    int posX = snakeX[i] * CELL_SIZE + 12;
+    int posX = snakeX[i] * CELL_SIZE + 10;
     int posY = snakeY[i] * CELL_SIZE + 12;
     sprite.fillRoundRect(posX, posY, 27, 27, 6, colour);
   }
@@ -118,7 +118,7 @@ void drawGrid() {
   for (int c = 0; c < CELL_AMT_X; c++) {
     for (int r = 0; r < CELL_AMT_Y; r++) {
       uint16_t cell_colour = ((r + c) % 2 == 0) ? green : green2;
-      sprite.fillRect(c * CELL_SIZE + 12, r * CELL_SIZE + 12, CELL_SIZE, CELL_SIZE, cell_colour);
+      sprite.fillRect(c * CELL_SIZE + 10, r * CELL_SIZE + 12, CELL_SIZE, CELL_SIZE, cell_colour);
     }
   }
 }
@@ -152,7 +152,7 @@ void drawFood() {
     score++;
     playTone(750, 50);
   }
-  int posX = foodX * CELL_SIZE + 25;
+  int posX = foodX * CELL_SIZE + 23;
   int posY = foodY * CELL_SIZE + 25;
   sprite.fillCircle(posX, posY, foodRadius, TFT_RED);
 }

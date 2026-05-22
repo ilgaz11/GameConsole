@@ -45,8 +45,9 @@ void playPong() {
   // move player by joystick
   int joyOffset = (joyX - 2048) / 400;
   playerY += joyOffset;
-  if (playerY < 5) playerY = 5;
-  if (playerY + playerLength > HEIGHT - 5) playerY = HEIGHT - 5 - playerLength;
+  playerY = constrain(playerY, 5, HEIGHT - 5 - playerLength);
+  // if (playerY < 5) playerY = 5;
+  // if (playerY + playerLength > HEIGHT - 5) playerY = HEIGHT - 5 - playerLength;
 
   // bounce ball off top/bottom
   if (ballY - ballRadius <= 0 || ballY + ballRadius >= HEIGHT) {
@@ -70,7 +71,11 @@ void playPong() {
   if (ballX < 25 && ballX > 16) {
     if (ballY > playerY && ballY < playerY + playerLength) {
       ballVelX *= -1;
-      ballVelY += random(-2, 3);
+      if (joyOffset > 0) 
+        ballVelY--;
+      else if (joyOffset < 0) {
+        ballVelY++;
+      }
       playTone(450, 30);
     }
   }
