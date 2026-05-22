@@ -1,29 +1,37 @@
 #include "Globals.h"
 
-// Pong variables — private to this file
+//BALL VARIABLES
 int ballX = 160;
 int ballY = 120;
 int ballVelX = 8;
 int ballVelY = 4;
 int ballRadius = 10;
 
+//PLAYER VARIABLES
 int playerX = 10;
 int playerY = HEIGHT / 2;
 const int playerLength = 48;
-const int playerWidth = 10;
+const int playerWidth = 12;
 
+//OPPONENT VARIABLES
 int oppX = WIDTH - 22;
 int oppY = HEIGHT / 2;
 int oppVel = 5;
 
+//GAME VARIABLES
 int playerScore = 0;
 int oppScore = 0;
+unsigned long timeLastPoint = 0;
+unsigned long updateInterval = 5000;
 
 void resetPong() {
   ballVelX *= -1;
   ballX = (ballVelX < 0) ? 282 : 48;
   ballY = random(10, 200);
   ballVelY = 4;
+  if (ballVelX > 0) ballVelX = 8;
+  else ballVelX = -8;
+  timeLastPoint = millis();
   // oppY = HEIGHT / 2;
   // playerY = HEIGHT / 2;
 }
@@ -31,13 +39,24 @@ void resetPong() {
 void drawPoints() {
   sprite.setTextColor(TFT_WHITE, TFT_BLACK);
   sprite.setTextSize(3);
-  sprite.setCursor((WIDTH/2) - 35, 10);
+  sprite.setCursor((WIDTH/2) - 38, 10);
   sprite.println(playerScore);
   sprite.setCursor((WIDTH/2) + 20, 10);
   sprite.println(oppScore);
+  // sprite.setCursor((WIDTH/2) + 20, 25);
+  // sprite.println(timeLastPoint);
 }
 
 void playPong() {
+  //increase ball speed with time
+  unsigned long now = millis();
+  if (now - timeLastPoint > updateInterval) {
+    if (ballVelX > 0) ballVelX++;
+    else ballVelX--;
+    ballVelX = constrain(ballVelX, -15, 15);
+    timeLastPoint = now;
+  }
+
   // update ball position
   ballX += ballVelX;
   ballY += ballVelY;
@@ -68,7 +87,7 @@ void playPong() {
 
 
   // bounce off player
-  if (ballX < 25 && ballX > 16) {
+  if (ballX < 31 && ballX > 13) {
     if (ballY > playerY && ballY < playerY + playerLength) {
       ballVelX *= -1;
       if (joyOffset > 0) 
@@ -81,7 +100,7 @@ void playPong() {
   }
 
   // bounce off opponent
-  if (ballX < WIDTH - 16 && ballX > WIDTH - 25) {
+  if (ballX < WIDTH - 13 && ballX > WIDTH - 31) {
     if (ballY > oppY && ballY < oppY + playerLength) {
       ballVelX *= -1;
       ballVelY += random(-1, 2);
@@ -104,8 +123,7 @@ void playPong() {
   sprite.fillRect(playerX, playerY, playerWidth, playerLength, TFT_CYAN);
   sprite.fillRect(oppX, oppY, playerWidth, playerLength, TFT_RED);
   //draw center lines
-  sprite.drawLine(WIDTH / 2, 0, WIDTH / 2, 30, TFT_WHITE); 
-  sprite.drawLine(WIDTH / 2, 60, WIDTH / 2, 90, TFT_WHITE);
-  sprite.drawLine(WIDTH / 2, 120, WIDTH / 2, 150, TFT_WHITE);
-  sprite.drawLine(WIDTH / 2, 180, WIDTH / 2, 210, TFT_WHITE);
+  for (int y = 0; y < HEIGHT; y += 35) {
+      sprite.drawLine(WIDTH / 2, y, WIDTH / 2, y + 20, TFT_WHITE);
+  }
 }
