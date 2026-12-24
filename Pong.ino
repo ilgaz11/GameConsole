@@ -23,6 +23,7 @@ int playerScore = 0;
 int oppScore = 0;
 unsigned long timeLastPoint = 0;
 unsigned long updateInterval = 5000;
+int playerStreak = 0;
 
 void resetPong() {
   ballVelX *= -1;
@@ -39,10 +40,16 @@ void resetPong() {
 void drawPoints() {
   sprite.setTextColor(TFT_WHITE, TFT_BLACK);
   sprite.setTextSize(3);
-  sprite.setCursor((WIDTH/2) - 38, 10);
+  sprite.setCursor((WIDTH/2) - 38, 7);
   sprite.println(playerScore);
-  sprite.setCursor((WIDTH/2) + 20, 10);
+  sprite.setCursor((WIDTH/2) + 20, 7);
   sprite.println(oppScore);
+  //display highscore
+  sprite.setTextColor(TFT_GREEN, TFT_BLACK);
+  sprite.setTextSize(1);
+  sprite.setCursor((WIDTH/2) - 18, 35);
+  sprite.print("HI: ");
+  sprite.println(highScores[0]);
   // sprite.setCursor((WIDTH/2) + 20, 25);
   // sprite.println(timeLastPoint);
 }
@@ -77,18 +84,22 @@ void playPong() {
   // check if ball goes off screen left/right
   if (ballX + 18 <= 0) {
     resetPong();
-    oppScore += 1;
+    oppScore++;
+    //check high streak
+    saveHighScore(0, playerStreak);
+    playerStreak = 0;
     playTone(150, 100);
   } else if (ballX - 18 >= WIDTH) {
     resetPong();
-    playerScore += 1;
+    playerScore++;
+    playerStreak++;
     playTone(700, 100);
   }
 
 
   // bounce off player
   if (ballX < 31 && ballX > 13) {
-    if (ballY > playerY && ballY < playerY + playerLength) {
+    if ((ballY > playerY && ballY < playerY + playerLength) && ballVelX < 0) {
       ballVelX *= -1;
       if (joyOffset > 0) 
         ballVelY--;
@@ -101,7 +112,7 @@ void playPong() {
 
   // bounce off opponent
   if (ballX < WIDTH - 13 && ballX > WIDTH - 31) {
-    if (ballY > oppY && ballY < oppY + playerLength) {
+    if ((ballY > oppY && ballY < oppY + playerLength) && ballVelX > 0) {
       ballVelX *= -1;
       ballVelY += random(-1, 2);
       playTone(350, 30);
