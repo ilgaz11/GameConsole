@@ -118,9 +118,17 @@ void drawScoreMem() {
 // debounce
 unsigned long lastInputTime = 0;
 const int inputCooldown = 400;
+const int guessFlashTime = 500; // how long a guess stays lit
+bool guessLit = false;
 
 void playMemory() {
   unsigned long now = millis();
+
+  // turn a guessed colour off once its time is up
+  if (guessLit && now - lastInputTime >= guessFlashTime) {
+    flashColour(-1);
+    guessLit = false;
+  }
 
   switch (gameState) {
     case SHOWING:
@@ -137,6 +145,7 @@ void playMemory() {
         if (guess != -1) {
           lastInputTime = now;
           flashColour(guess);
+          guessLit = true;
           if (guess == code[inputIndex]) {
             inputIndex++;
             if (inputIndex == codeLength) {
@@ -153,7 +162,6 @@ void playMemory() {
     }
 
     case CORRECT:
-      flashColour(-1);
       if (now - lastShowTime >= timeInterval) {
         addColour();
         showIndex = 0;
@@ -164,7 +172,6 @@ void playMemory() {
       break;
 
     case WRONG:
-      flashColour(-1);
       if (now - lastShowTime >= 2000) {
         saveHighScore(3, codeLength); // save before reset
         resetMemoryGame();
